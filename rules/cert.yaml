@@ -1,0 +1,35 @@
+{
+  "id": "CERT",
+  "title": "Certificate validity issue",
+  "component": "TLS",
+  "category": "TLS",
+  "description": "Investigate certificate validity issue when the listed evidence is present.",
+  "versions": [
+    "ePO On-Prem 5.10 (heuristic)"
+  ],
+  "severity": "warning",
+  "check": "certificate",
+  "any": [
+    "certificate expired",
+    "certificate has expired",
+    "CertificateExpiredException",
+    "certificate is expired"
+  ],
+  "requires": [],
+  "exclude": [
+    "no errors detected",
+    "test message only",
+    "resolved:",
+    "simulated success"
+  ],
+  "cause": "A certificate may be expired, nearing expiry or checked against an incorrect clock.",
+  "steps": [
+    "Compare host time to the certificate validity period.",
+    "Identify the certificate actually presented and inspect the issuing chain."
+  ],
+  "verify": "Verify the intended binding and repeat the approved TLS check.",
+  "references": [
+    "https://docs.trellix.com/docs/how-agent-server-communication-works"
+  ],
+  "confidence": "Low for text alone, Medium for a failed check. See correlation logic for exceptions."
+}

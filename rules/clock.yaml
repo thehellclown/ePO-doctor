@@ -1,0 +1,36 @@
+{
+  "id": "CLOCK",
+  "title": "Clock discrepancy",
+  "component": "Windows",
+  "category": "Windows",
+  "description": "Investigate clock discrepancy when the listed evidence is present.",
+  "versions": [
+    "ePO On-Prem 5.10 (heuristic)"
+  ],
+  "severity": "warning",
+  "check": "time",
+  "any": [
+    "clock skew",
+    "time synchronization failed",
+    "time sync failed"
+  ],
+  "requires": [],
+  "exclude": [
+    "no errors detected",
+    "test message only",
+    "resolved:",
+    "simulated success",
+    "clock skew is within tolerance",
+    "no clock skew"
+  ],
+  "cause": "Inconsistent time can distort incident ordering and certificate checks.",
+  "steps": [
+    "Compare source time zones and current UTC offsets.",
+    "Review Windows Time source and synchronization status."
+  ],
+  "verify": "Recollect timestamps after confirming synchronization.",
+  "references": [
+    "https://docs.trellix.com/docs/server-logs"
+  ],
+  "confidence": "Low for text alone, Medium for a failed check. See correlation logic for exceptions."
+}

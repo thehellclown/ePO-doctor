@@ -1,0 +1,50 @@
+{
+  "synthetic": true,
+  "checks": [
+    {
+      "name": "sql_connectivity",
+      "status": "pass",
+      "detail": "TCP connection to sql.lab.example on port 1433 succeeded"
+    },
+    {
+      "name": "sql_auth",
+      "status": "pass",
+      "detail": "Database accepted the application login"
+    },
+    {
+      "name": "certificate",
+      "status": "pass",
+      "detail": "Handler certificate valid until 2026-10-17"
+    },
+    {
+      "name": "agent",
+      "status": "fail",
+      "detail": "Missed communication in test window"
+    },
+    {
+      "name": "backlog",
+      "status": "pass",
+      "detail": "Event queue cleared after processing 18 files"
+    },
+    {
+      "name": "repository",
+      "status": "pass",
+      "detail": "Repository sync completed"
+    },
+    {
+      "name": "disk",
+      "status": "pass",
+      "detail": "Data volume D has 38 GB free"
+    },
+    {
+      "name": "dns",
+      "status": "pass",
+      "detail": "sql.lab.example resolved to 192.0.2.15"
+    }
+  ],
+  "inventory": {
+    "observedUtc": "2026-01-01T08:44:00Z",
+    "hostname": "LAB-EPO",
+    "environment": "synthetic"
+  }
+}

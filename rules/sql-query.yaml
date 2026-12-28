@@ -1,0 +1,34 @@
+{
+  "id": "SQL-QUERY",
+  "title": "Query timeout",
+  "component": "Database",
+  "category": "Database",
+  "description": "Investigate query timeout when the listed evidence is present.",
+  "versions": [
+    "ePO On-Prem 5.10 (heuristic)"
+  ],
+  "severity": "warning",
+  "check": "",
+  "any": [
+    "query timeout expired",
+    "query timed out",
+    "execution timeout expired"
+  ],
+  "requires": [],
+  "exclude": [
+    "no errors detected",
+    "test message only",
+    "resolved:",
+    "simulated success"
+  ],
+  "cause": "A query may be blocked or slow after connection establishment.",
+  "steps": [
+    "Identify the timed-out operation and command timeout.",
+    "Ask the DBA to correlate duration, blocking and cancellation events."
+  ],
+  "verify": "Compare subsequent execution times to the timeout threshold.",
+  "references": [
+    "https://learn.microsoft.com/en-us/troubleshoot/sql/database-engine/performance/troubleshoot-query-timeouts"
+  ],
+  "confidence": "Low for text alone, Medium for a failed check. See correlation logic for exceptions."
+}

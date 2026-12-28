@@ -1,0 +1,6 @@
+2026-01-01 08:30:00 INFO [synthetic] TCP connection to sql.lab.example on port 1433 succeeded
+2026-01-01 08:31:00 INFO [synthetic] Database accepted the application login
+2026-01-01 08:37:00 INFO [synthetic] sql.lab.example resolved to 192.0.2.15
+2026-01-01 08:41:00 ERROR [synthetic] SQL connection timeout
+2026-01-01 08:42:00 ERROR [synthetic] SQL connection timeout
+2026-01-01 08:43:00 ERROR [synthetic] SQL connection timeout

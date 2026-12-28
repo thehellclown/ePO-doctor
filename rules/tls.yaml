@@ -1,0 +1,36 @@
+{
+  "id": "TLS",
+  "title": "TLS negotiation failure",
+  "component": "TLS",
+  "category": "TLS",
+  "description": "Investigate tls negotiation failure when the listed evidence is present.",
+  "versions": [
+    "ePO On-Prem 5.10 (heuristic)"
+  ],
+  "severity": "warning",
+  "check": "",
+  "any": [
+    "SSLHandshakeException",
+    "handshake_failure",
+    "TLS handshake failed",
+    "PKIX path building failed",
+    "certificate verify failed"
+  ],
+  "requires": [],
+  "exclude": [
+    "no errors detected",
+    "test message only",
+    "resolved:",
+    "simulated success"
+  ],
+  "cause": "Trust, hostname or protocol negotiation may have failed.",
+  "steps": [
+    "Inspect the certificate chain, names and trust store on the affected client.",
+    "Compare enabled protocols with the server requirements."
+  ],
+  "verify": "Verify a successful handshake with validation enabled.",
+  "references": [
+    "https://docs.trellix.com/docs/how-agent-server-communication-works"
+  ],
+  "confidence": "Low for text alone, Medium for a failed check. See correlation logic for exceptions."
+}

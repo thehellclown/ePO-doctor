@@ -1,0 +1,35 @@
+{
+  "id": "SQL-LOG",
+  "title": "Transaction log full",
+  "component": "Database",
+  "category": "Database",
+  "description": "Investigate transaction log full when the listed evidence is present.",
+  "versions": [
+    "ePO On-Prem 5.10 (heuristic)"
+  ],
+  "severity": "critical",
+  "check": "",
+  "any": [
+    "transaction log for database",
+    "transaction log is full"
+  ],
+  "requires": [
+    "is full"
+  ],
+  "exclude": [
+    "no errors detected",
+    "test message only",
+    "resolved:",
+    "simulated success"
+  ],
+  "cause": "Log reuse may be blocked or growth constrained.",
+  "steps": [
+    "Confirm SQL error 9002 and the database name.",
+    "Ask the DBA to review log reuse waits, backups and storage capacity."
+  ],
+  "verify": "Confirm commits succeed and log space is available.",
+  "references": [
+    "https://learn.microsoft.com/en-us/sql/relational-databases/errors-events/mssqlserver-9002-database-engine-error"
+  ],
+  "confidence": "Low for text alone, Medium for a failed check. See correlation logic for exceptions."
+}

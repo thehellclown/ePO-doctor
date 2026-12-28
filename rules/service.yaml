@@ -1,0 +1,34 @@
+{
+  "id": "SERVICE",
+  "title": "Service unavailable",
+  "component": "Windows",
+  "category": "Windows",
+  "description": "Investigate service unavailable when the listed evidence is present.",
+  "versions": [
+    "ePO On-Prem 5.10 (heuristic)"
+  ],
+  "severity": "critical",
+  "check": "service",
+  "any": [
+    "service failed to start",
+    "service terminated unexpectedly",
+    "service is stopped"
+  ],
+  "requires": [],
+  "exclude": [
+    "no errors detected",
+    "test message only",
+    "resolved:",
+    "simulated success"
+  ],
+  "cause": "A service dependency or startup configuration may have failed.",
+  "steps": [
+    "Identify the affected service and confirm its intended state.",
+    "Review Service Control Manager events and dependencies."
+  ],
+  "verify": "Confirm expected service state and functional operation.",
+  "references": [
+    "https://docs.trellix.com/docs/server-logs"
+  ],
+  "confidence": "Low for text alone, Medium for a failed check. See correlation logic for exceptions."
+}

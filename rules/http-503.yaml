@@ -1,0 +1,34 @@
+{
+  "id": "HTTP-503",
+  "title": "Service unavailable response",
+  "component": "HTTP",
+  "category": "HTTP",
+  "description": "Investigate service unavailable response when the listed evidence is present.",
+  "versions": [
+    "ePO On-Prem 5.10 (heuristic)"
+  ],
+  "severity": "warning",
+  "check": "",
+  "any": [
+    "503 service unavailable",
+    "HTTP 503",
+    "HTTP/1.1 503"
+  ],
+  "requires": [],
+  "exclude": [
+    "no errors detected",
+    "test message only",
+    "resolved:",
+    "simulated success"
+  ],
+  "cause": "A proxy or upstream service may be temporarily unavailable.",
+  "steps": [
+    "Identify the responding endpoint and request path.",
+    "Correlate proxy and application logs for the same interval."
+  ],
+  "verify": "Confirm the intended request returns the expected status.",
+  "references": [
+    "https://docs.trellix.com/docs/server-logs"
+  ],
+  "confidence": "Low for text alone, Medium for a failed check. See correlation logic for exceptions."
+}

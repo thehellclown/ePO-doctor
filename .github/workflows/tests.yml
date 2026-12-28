@@ -1,0 +1,38 @@
+name: Test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  unit:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.11', '3.12']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -v
+      - run: python -m epodoctor selftest
+      - run: python -m epodoctor dlp --demo
+      - name: DLP service fixtures
+        shell: pwsh
+        run: ./windows/Test-Dlp.ps1
+      - run: python -m epodoctor demo
+      - name: Test collector with mocked Windows data
+        if: runner.os == 'Linux'
+        shell: pwsh
+        run: ./windows/Test-Collector.ps1
+      - name: Verify Windows PowerShell 5.1 output and Python ingestion
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          .\windows\Test-Collector.ps1 -WindowsSmoke
+          .\windows\Test-Dlp.ps1
+          .\windows\Collect-Dlp.ps1 -OutputPath "$env:RUNNER_TEMP\dlp.json"
+          python -m epodoctor dlp --input "$env:RUNNER_TEMP\dlp.json" --out output-dlp-ci
+          .\windows\Collect.ps1 -OutputPath "$env:RUNNER_TEMP\health.json"
+          python -m epodoctor analyze --input examples/healthy --health "$env:RUNNER_TEMP\health.json" --out output-ci

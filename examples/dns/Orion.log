@@ -1,0 +1,4 @@
+2026-01-01 08:37:00 INFO [synthetic] sql.lab.example resolved to 192.0.2.15
+2026-01-01 08:41:42 ERROR [synthetic] DNS resolution failed
+2026-01-01 08:42:42 ERROR [synthetic] DNS resolution failed
+2026-01-01 08:43:42 ERROR [synthetic] DNS resolution failed

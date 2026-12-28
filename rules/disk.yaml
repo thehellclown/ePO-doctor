@@ -1,0 +1,36 @@
+{
+  "id": "DISK",
+  "title": "Storage pressure",
+  "component": "Storage",
+  "category": "Storage",
+  "description": "Investigate storage pressure when the listed evidence is present.",
+  "versions": [
+    "ePO On-Prem 5.10 (heuristic)"
+  ],
+  "severity": "critical",
+  "check": "disk",
+  "any": [
+    "disk full",
+    "not enough space on the disk",
+    "no space left on device",
+    "disk space low",
+    "low disk space"
+  ],
+  "requires": [],
+  "exclude": [
+    "no errors detected",
+    "test message only",
+    "resolved:",
+    "simulated success"
+  ],
+  "cause": "A volume may lack free space or a quota may have been exceeded.",
+  "steps": [
+    "Identify the affected path, volume, quota and free space.",
+    "Review growth and retention with the storage owner before any cleanup."
+  ],
+  "verify": "Confirm free space and successful writes to the affected path.",
+  "references": [
+    "https://docs.trellix.com/docs/server-logs"
+  ],
+  "confidence": "Low for text alone, Medium for a failed check. See correlation logic for exceptions."
+}

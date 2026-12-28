@@ -1,0 +1,37 @@
+{
+  "id": "AGENT",
+  "title": "Agent communication failure",
+  "component": "Agent",
+  "category": "Agent",
+  "description": "Investigate agent communication failure when the listed evidence is present.",
+  "versions": [
+    "ePO On-Prem 5.10 (heuristic)"
+  ],
+  "severity": "warning",
+  "check": "agent",
+  "any": [
+    "agent communication failed",
+    "agent-server communication failed",
+    "agent communication failure",
+    "failed to connect to agent handler",
+    "failed to communicate with agent handler",
+    "failed to communicate with epo"
+  ],
+  "requires": [],
+  "exclude": [
+    "no errors detected",
+    "test message only",
+    "resolved:",
+    "simulated success"
+  ],
+  "cause": "The assigned handler may be unavailable or the TLS exchange may have failed.",
+  "steps": [
+    "Identify the assigned handler and configured communication port.",
+    "Compare agent and handler logs for a matching request and TLS result."
+  ],
+  "verify": "Confirm a fresh last communication time and policy receipt.",
+  "references": [
+    "https://docs.trellix.com/docs/how-agent-server-communication-works"
+  ],
+  "confidence": "Low for text alone, Medium for a failed check. See correlation logic for exceptions."
+}

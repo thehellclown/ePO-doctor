@@ -1,0 +1,4 @@
+2026-01-01 08:34:00 INFO [synthetic] Event queue cleared after processing 18 files
+2026-01-01 08:41:24 ERROR [synthetic] event backlog
+2026-01-01 08:42:24 ERROR [synthetic] event backlog
+2026-01-01 08:43:24 ERROR [synthetic] event backlog

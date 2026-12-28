@@ -1,0 +1,38 @@
+{
+  "id": "SQL-TCP",
+  "title": "SQL connectivity failure",
+  "component": "Database",
+  "category": "Database",
+  "description": "Investigate sql connectivity failure when the listed evidence is present.",
+  "versions": [
+    "ePO On-Prem 5.10 (heuristic)"
+  ],
+  "severity": "critical",
+  "check": "sql_connectivity",
+  "any": [
+    "SQL connection timeout",
+    "database connection failed",
+    "SQL connection failed",
+    "SQL server unavailable",
+    "database connection timeout",
+    "tcp/ip connection to the host"
+  ],
+  "requires": [],
+  "exclude": [
+    "no errors detected",
+    "test message only",
+    "resolved:",
+    "simulated success",
+    "established successfully"
+  ],
+  "cause": "The database endpoint may be unreachable or slow. A TCP failure alone cannot identify a firewall rule.",
+  "steps": [
+    "Check the configured SQL host, instance and listener port with the DBA.",
+    "Compare DNS and TCP results from the affected host against SQL listener logs."
+  ],
+  "verify": "Repeat the configured TCP check and confirm successful application queries.",
+  "references": [
+    "https://learn.microsoft.com/en-us/troubleshoot/sql/database-engine/connect/timeout-expired-error"
+  ],
+  "confidence": "Low for text alone, Medium for a failed check. See correlation logic for exceptions."
+}

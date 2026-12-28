@@ -1,0 +1,33 @@
+{
+  "id": "SQL-POOL",
+  "title": "Connection pool wait",
+  "component": "Database",
+  "category": "Database",
+  "description": "Investigate connection pool wait when the listed evidence is present.",
+  "versions": [
+    "ePO On-Prem 5.10 (heuristic)"
+  ],
+  "severity": "warning",
+  "check": "",
+  "any": [
+    "prior to obtaining a connection from the pool",
+    "connection pool exhausted"
+  ],
+  "requires": [],
+  "exclude": [
+    "no errors detected",
+    "test message only",
+    "resolved:",
+    "simulated success"
+  ],
+  "cause": "Busy or unreleased connections may have consumed pool capacity.",
+  "steps": [
+    "Compare pool utilization with concurrent requests.",
+    "Investigate slow requests and connection lifetimes before changing limits."
+  ],
+  "verify": "Verify pool waits return to baseline.",
+  "references": [
+    "https://learn.microsoft.com/en-us/sql/connect/ado-net/sqlclient-troubleshooting-guide"
+  ],
+  "confidence": "Low for text alone, Medium for a failed check. See correlation logic for exceptions."
+}

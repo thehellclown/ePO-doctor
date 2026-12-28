@@ -1,0 +1,36 @@
+{
+  "id": "REPO",
+  "title": "Repository operation failed",
+  "component": "Repository",
+  "category": "Repository",
+  "description": "Investigate repository operation failed when the listed evidence is present.",
+  "versions": [
+    "ePO On-Prem 5.10 (heuristic)"
+  ],
+  "severity": "warning",
+  "check": "repository",
+  "any": [
+    "repository update failed",
+    "repository pull failed",
+    "failed to update repository",
+    "repository replication failed",
+    "failed to download update"
+  ],
+  "requires": [],
+  "exclude": [
+    "no errors detected",
+    "test message only",
+    "resolved:",
+    "simulated success"
+  ],
+  "cause": "The source, package metadata or repository permissions may be unavailable.",
+  "steps": [
+    "Identify the failing pull or replication task and repository.",
+    "Review source reachability and permissions for the intended offline or online workflow."
+  ],
+  "verify": "Confirm a successful task and the expected package version.",
+  "references": [
+    "https://docs.trellix.com/docs/server-logs"
+  ],
+  "confidence": "Low for text alone, Medium for a failed check. See correlation logic for exceptions."
+}

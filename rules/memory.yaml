@@ -1,0 +1,34 @@
+{
+  "id": "MEMORY",
+  "title": "Memory allocation failure",
+  "component": "Runtime",
+  "category": "Runtime",
+  "description": "Investigate memory allocation failure when the listed evidence is present.",
+  "versions": [
+    "ePO On-Prem 5.10 (heuristic)"
+  ],
+  "severity": "critical",
+  "check": "",
+  "any": [
+    "OutOfMemoryError",
+    "out of memory",
+    "cannot allocate memory"
+  ],
+  "requires": [],
+  "exclude": [
+    "no errors detected",
+    "test message only",
+    "resolved:",
+    "simulated success"
+  ],
+  "cause": "Heap, process or host memory may be exhausted.",
+  "steps": [
+    "Identify which process reported the allocation failure.",
+    "Review heap, commit charge and working set trends around the event."
+  ],
+  "verify": "Confirm stable memory usage under comparable load.",
+  "references": [
+    "https://docs.trellix.com/docs/server-logs"
+  ],
+  "confidence": "Low for text alone, Medium for a failed check. See correlation logic for exceptions."
+}

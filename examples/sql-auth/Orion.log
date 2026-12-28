@@ -1,0 +1,4 @@
+2026-01-01 08:31:00 INFO [synthetic] Database accepted the application login
+2026-01-01 08:41:06 ERROR [synthetic] Login failed for user
+2026-01-01 08:42:06 ERROR [synthetic] Login failed for user
+2026-01-01 08:43:06 ERROR [synthetic] Login failed for user

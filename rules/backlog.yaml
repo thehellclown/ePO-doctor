@@ -1,0 +1,38 @@
+{
+  "id": "BACKLOG",
+  "title": "Event processing backlog",
+  "component": "Event Parser",
+  "category": "Event Parser",
+  "description": "Investigate event processing backlog when the listed evidence is present.",
+  "versions": [
+    "ePO On-Prem 5.10 (heuristic)"
+  ],
+  "severity": "warning",
+  "check": "backlog",
+  "any": [
+    "event backlog",
+    "event processing backlog",
+    "event queue growing",
+    "event parser backlog"
+  ],
+  "requires": [],
+  "exclude": [
+    "no errors detected",
+    "test message only",
+    "resolved:",
+    "simulated success",
+    "no event backlog",
+    "no event processing backlog",
+    "event backlog cleared"
+  ],
+  "cause": "Ingestion may exceed processing capacity or database writes may be delayed.",
+  "steps": [
+    "Compare event counts and oldest file age over two intervals.",
+    "Review parser health and database latency without deleting queued events."
+  ],
+  "verify": "Verify falling queue age and arrival of recent events in ePO.",
+  "references": [
+    "https://docs.trellix.com/docs/server-logs"
+  ],
+  "confidence": "Low for text alone, Medium for a failed check. See correlation logic for exceptions."
+}

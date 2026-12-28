@@ -1,0 +1,4 @@
+2026-01-01 08:32:00 INFO [synthetic] Handler certificate valid until 2026-10-17
+2026-01-01 08:41:12 ERROR [synthetic] certificate expired
+2026-01-01 08:42:12 ERROR [synthetic] certificate expired
+2026-01-01 08:43:12 ERROR [synthetic] certificate expired

@@ -1,0 +1,33 @@
+{
+  "id": "SQL-DEADLOCK",
+  "title": "Database deadlock",
+  "component": "Database",
+  "category": "Database",
+  "description": "Investigate database deadlock when the listed evidence is present.",
+  "versions": [
+    "ePO On-Prem 5.10 (heuristic)"
+  ],
+  "severity": "warning",
+  "check": "",
+  "any": [
+    "deadlock victim",
+    "was deadlocked on"
+  ],
+  "requires": [],
+  "exclude": [
+    "no errors detected",
+    "test message only",
+    "resolved:",
+    "simulated success"
+  ],
+  "cause": "Concurrent transactions may have acquired locks in conflicting order.",
+  "steps": [
+    "Give the DBA the exact timestamp and operation.",
+    "Review the deadlock graph for the participating transactions."
+  ],
+  "verify": "Confirm subsequent operations complete without repeat deadlocks.",
+  "references": [
+    "https://learn.microsoft.com/en-us/sql/relational-databases/errors-events/mssqlserver-1205-database-engine-error"
+  ],
+  "confidence": "Low for text alone, Medium for a failed check. See correlation logic for exceptions."
+}

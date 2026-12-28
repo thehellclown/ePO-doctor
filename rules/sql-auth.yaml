@@ -1,0 +1,34 @@
+{
+  "id": "SQL-AUTH",
+  "title": "Database login rejected",
+  "component": "Database",
+  "category": "Database",
+  "description": "Investigate database login rejected when the listed evidence is present.",
+  "versions": [
+    "ePO On-Prem 5.10 (heuristic)"
+  ],
+  "severity": "critical",
+  "check": "sql_auth",
+  "any": [
+    "login failed for user",
+    "SQL authentication failed",
+    "database authentication failed"
+  ],
+  "requires": [],
+  "exclude": [
+    "no errors detected",
+    "test message only",
+    "resolved:",
+    "simulated success"
+  ],
+  "cause": "Credentials, login permissions or default database access may have changed.",
+  "steps": [
+    "Ask the DBA to check the login failure state and target database.",
+    "Review the configured identity and recent account changes without collecting passwords."
+  ],
+  "verify": "Confirm successful sign-in under the intended service identity.",
+  "references": [
+    "https://learn.microsoft.com/en-us/sql/relational-databases/errors-events/mssqlserver-18456-database-engine-error"
+  ],
+  "confidence": "Low for text alone, Medium for a failed check. See correlation logic for exceptions."
+}

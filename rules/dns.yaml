@@ -1,0 +1,36 @@
+{
+  "id": "DNS",
+  "title": "Name resolution failure",
+  "component": "Network",
+  "category": "Network",
+  "description": "Investigate name resolution failure when the listed evidence is present.",
+  "versions": [
+    "ePO On-Prem 5.10 (heuristic)"
+  ],
+  "severity": "warning",
+  "check": "dns",
+  "any": [
+    "DNS resolution failed",
+    "UnknownHostException",
+    "no such host is known",
+    "name or service not known",
+    "failed to resolve host"
+  ],
+  "requires": [],
+  "exclude": [
+    "no errors detected",
+    "test message only",
+    "resolved:",
+    "simulated success"
+  ],
+  "cause": "A name may be incorrect or the configured resolver may be unavailable.",
+  "steps": [
+    "Compare the failing name with the configuration.",
+    "Review resolver selection and DNS records from the affected network."
+  ],
+  "verify": "Confirm the expected address is returned from the same host.",
+  "references": [
+    "https://docs.trellix.com/docs/how-agent-server-communication-works"
+  ],
+  "confidence": "Low for text alone, Medium for a failed check. See correlation logic for exceptions."
+}
