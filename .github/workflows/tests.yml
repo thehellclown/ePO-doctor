@@ -14,6 +14,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
+      - run: python -m pip install -r requirements-encryption.txt
       - run: python -m unittest discover -v
       - run: python -m epodoctor selftest
       - run: python -m epodoctor dlp --demo
@@ -32,7 +33,9 @@ jobs:
           $ErrorActionPreference = 'Stop'
           .\windows\Test-Collector.ps1 -WindowsSmoke
           .\windows\Test-Dlp.ps1
-          .\windows\Collect-Dlp.ps1 -OutputPath "$env:RUNNER_TEMP\dlp.json"
-          python -m epodoctor dlp --input "$env:RUNNER_TEMP\dlp.json" --out output-dlp-ci
-          .\windows\Collect.ps1 -OutputPath "$env:RUNNER_TEMP\health.json"
-          python -m epodoctor analyze --input examples/healthy --health "$env:RUNNER_TEMP\health.json" --out output-ci
+          .\windows\New-PrivateCase.ps1 -Path "$env:RUNNER_TEMP\epo-private"
+          if (!(Get-Acl -LiteralPath "$env:RUNNER_TEMP\epo-private").AreAccessRulesProtected) { throw 'Expected protected case ACL' }
+          .\windows\Collect-Dlp.ps1 -OutputPath "$env:RUNNER_TEMP\epo-private\dlp.json"
+          python -m epodoctor dlp --input "$env:RUNNER_TEMP\epo-private\dlp.json" --out output-dlp-ci
+          .\windows\Collect.ps1 -OutputPath "$env:RUNNER_TEMP\epo-private\health.json"
+          python -m epodoctor analyze --input examples/healthy --health "$env:RUNNER_TEMP\epo-private\health.json" --out output-ci

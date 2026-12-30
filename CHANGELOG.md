@@ -1,3 +1,7 @@
+# 0.4.0 (security hardening preview)
+
+Restrictive output permissions, optional authenticated encryption, bounded input reads and local path checks. Added a private Windows case-folder helper and matched-only log preview. Live ePO validation still pending.
+
 # 0.3.1
 
 Public preview for GitHub. Single-issue examples retain only the relevant component log. The multi-component and healthy cases keep all five log sources. All ten scenarios and the seven DLP examples are included.

@@ -51,3 +51,22 @@ Run `python -m epodoctor demo dns --out output-dns` and substitute any name abov
 Run `py -3 -m epodoctor selftest` from the extracted directory. It processes each case with and without its snapshot, compares rule IDs, checks SQL confidence in the multi case and renders both reports in memory. A missing or altered fixture can cause a nonzero exit. The test never calls PowerShell or connects to a server.
 
 For optional UI checks, install Playwright and its Chromium browser in a separate development environment. From the project directory, run `python -m tools.check_ui`. Set CHROMIUM_PATH to use an existing compatible Chromium executable. These dependencies are only needed for browser testing.
+
+## Private cases and encrypted reports
+
+On Windows PowerShell 5.1, create a new case directory under a trusted, existing local NTFS parent. No elevated access or machine-wide permission changes are required under a writable parent.
+
+```powershell
+.\windows\New-PrivateCase.ps1 -Path C:\Cases\case01
+.\windows\Collect.ps1 -OutputPath C:\Cases\case01\health.json
+```
+
+Install the optional reviewed encryption dependencies on a connected build machine. For an isolated deployment, transfer its matching wheelhouse through your approved process and install with pip --no-index --find-links. The core analyzer does not need the dependency.
+
+```powershell
+py -3 -m pip install -r requirements-encryption.txt
+py -3 -m epodoctor demo --encrypt --out output-encrypted
+py -3 -m epodoctor decrypt --input output-encrypted/report.epoenc --out output-decrypted
+```
+
+For a real case, use analyze --input with --encrypt. Add --matched-only to omit unmatched log records from the event preview. Matching evidence can still include sensitive details. Encryption also works with dlp and report. The encrypted bundle has no standalone HTML until you decrypt it. Never share actual reports or decrypted evidence publicly.
