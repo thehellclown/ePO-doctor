@@ -2,11 +2,14 @@
 
 import codecs
 import json
+import io
 import os
 import re
 import stat
 from datetime import datetime, timezone
 from pathlib import Path
+
+from .secure import check_path
 
 RULES = Path(__file__).resolve().parents[1] / "rules"
 COMPONENTS = {
@@ -70,22 +73,43 @@ def _utc(value):
     return (dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)).astimezone(timezone.utc)
 
 
-def _records(path, stats):
-    with path.open("rb") as raw:
-        sample = raw.read(8192)
-    if sample.startswith((b"\xff\xfe", b"\xfe\xff")):
-        encoding = "utf-16"
-    elif b"\x00" in sample:
-        stats["skipped"] += 1
-        return
-    else:
-        try:
-            # A valid UTF-8 character can straddle the sample boundary.
-            codecs.getincrementaldecoder("utf-8-sig")().decode(sample, final=len(sample) < 8192)
-            encoding = "utf-8-sig"
-        except UnicodeDecodeError:
-            encoding = "cp1252"
-    with path.open(encoding=encoding, errors="replace") as stream:
+class _BoundedRaw(io.RawIOBase):
+    """Limit bytes read even if a log grows after size inspection."""
+    def __init__(self, source, limit):
+        self.source, self.remaining = source, limit
+
+    def readable(self):
+        return True
+
+    def readinto(self, buffer):
+        if self.remaining <= 0:
+            return 0
+        chunk = self.source.read(min(len(buffer), self.remaining))
+        buffer[:len(chunk)] = chunk
+        self.remaining -= len(chunk)
+        return len(chunk)
+
+
+def _records(path, stats, limit):
+    fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0) | getattr(os, "O_NONBLOCK", 0))
+    with os.fdopen(fd,"rb") as raw:
+        if not stat.S_ISREG(os.fstat(raw.fileno()).st_mode):
+            stats["skipped"] += 1
+            return
+        bounded = io.BufferedReader(_BoundedRaw(raw, limit))
+        sample = bounded.peek(8192)[:8192]
+        if sample.startswith((b"\xff\xfe", b"\xfe\xff")):
+            encoding = "utf-16"
+        elif b"\x00" in sample:
+            stats["skipped"] += 1
+            return
+        else:
+            try:
+                codecs.getincrementaldecoder("utf-8-sig")().decode(sample, final=len(sample) < 8192)
+                encoding = "utf-8-sig"
+            except UnicodeDecodeError:
+                encoding = "cp1252"
+        stream = io.TextIOWrapper(bounded, encoding=encoding, errors="replace")
         stats["files"] += 1
         row = None
         number = 0
@@ -253,6 +277,7 @@ def analyze(
 ):
     """Analyze a single environment. Time bounds affect log events only."""
     folder = Path(folder)
+    check_path(folder)
     if _linked(folder) or not folder.is_dir():
         raise ValueError("Expected a real log directory")
     lo, hi = _utc(start) if start else None, _utc(end) if end else None
@@ -330,11 +355,11 @@ def analyze(
     ]
     seen = set()
 
-    def scan(path):
+    def scan(path, size):
         prefix = re.split(r"[_.-]", path.name.lower())[0]
         component = COMPONENTS.get(prefix, "Unknown")
         relative = redact(path.relative_to(folder).as_posix())[:256]
-        for n, timestamp, message in _records(path, stats):
+        for n, timestamp, message in _records(path, stats, size):
             if not timestamp:
                 stats["undated"] += 1
             if (lo and (not timestamp or timestamp < lo)) or (
@@ -405,7 +430,10 @@ def analyze(
     def on_error(_):
         stats["skipped"] += 1
 
-    for directory, dirs, files in os.walk(folder, onerror=on_error):
+    for index, (directory, dirs, files) in enumerate(os.walk(folder, onerror=on_error)):
+        if index >= 2000:
+            stats["skipped"] += 1
+            break
         dirs[:] = sorted(d for d in dirs if not _linked(Path(directory) / d))
         for name in sorted(files):
             if not LOG.search(name):
@@ -420,7 +448,7 @@ def analyze(
                     stats["skipped"] += 1
                     continue
                 max_bytes -= size
-                scan(path)
+                scan(path, size)
             except (OSError, UnicodeError):
                 stats["skipped"] += 1
     findings = sorted(groups.values(), key=lambda f: (f["severity"] != "critical", -f["count"]))

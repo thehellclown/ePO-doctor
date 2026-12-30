@@ -68,3 +68,7 @@ Run the tests with `py -3 -m unittest discover -v`.
 [Release decision and pilot checklist](docs/rollout-review.md)
 
 Independent project by Noam Levi, developed with AI assistance. No affiliation with Trellix.
+
+## Protect report files
+
+New report files use private permissions. Use `--encrypt` with the optional encryption dependency to keep the HTML and JSON in one authenticated, passphrase-protected bundle. See [private cases and encrypted reports](docs/operations.md#private-cases-and-encrypted-reports). This does not modify original logs, existing ACLs or machine security settings.

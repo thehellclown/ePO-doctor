@@ -26,3 +26,7 @@ dlp*.json
 epo-report.json
 *.log.*
 !examples/**/*.log.*
+
+*.epoenc
+case-data/
+decrypted/

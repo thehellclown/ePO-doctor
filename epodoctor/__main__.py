@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from . import dlp
+from . import dlp, secure
 from .engine import analyze, load_rules
 from .migration import assess
 from .report import render
@@ -15,9 +15,7 @@ HOME = Path(__file__).resolve().parents[1]
 
 def read(path):
     path = Path(path)
-    if path.stat().st_size > 32 * 1024 * 1024:
-        raise ValueError("JSON exceeds 32 MiB")
-    data = json.loads(path.read_text(encoding="utf-8-sig"))
+    data = json.loads(secure.read_bytes(path, 32 * 1024 * 1024).decode("utf-8-sig"), object_pairs_hook=dlp.unique)
     if not isinstance(data, dict):
         raise ValueError("Expected a JSON object")
     return data
@@ -77,6 +75,7 @@ def main(argv=None):
             default=Path("output"),
             help="New output folder or empty directory",
         )
+        p.add_argument("--encrypt", action="store_true", help="Write an encrypted bundle instead of plaintext")
         if name == "demo":
             p.add_argument(
                 "case",
@@ -88,6 +87,7 @@ def main(argv=None):
             p.add_argument("--input", type=Path, required=True)
         if name == "analyze":
             p.add_argument("--health", type=Path)
+            p.add_argument("--matched-only", action="store_true", help="Omit unmatched events from the report")
             p.add_argument("--start", help="ISO time, UTC if unspecified")
             p.add_argument("--end", help="ISO time, UTC if unspecified")
     cmd.add_parser("migration", help="Review migration evidence and manual tasks").add_argument(
@@ -109,12 +109,22 @@ def main(argv=None):
             "--" + key, choices=dlp.STATES, help="Operator observation, defaults to unknown"
         )
     p.add_argument("--out", type=Path, default=Path("output-dlp"))
+    p.add_argument("--encrypt", action="store_true", help="Write an encrypted bundle")
+    p = cmd.add_parser("decrypt", help="Open an encrypted bundle into a private directory (plaintext)")
+    p.add_argument("--input", required=True, type=Path)
+    p.add_argument("--out", required=True, type=Path)
     a = parser.parse_args(argv)
     if a.cmd == "selftest":
         if selftest(HOME / "examples"):
             raise SystemExit(1)
         return
     try:
+        if a.cmd == "decrypt":
+            blob = secure.read_bytes(a.input, secure.MAX_BUNDLE)
+            files = secure.unpack(blob, secure.prompt())
+            secure.secure_write(a.out, files)
+            print("Private plaintext output:", a.out.absolute())
+            return
         if a.cmd == "migration":
             print(json.dumps(assess(snapshot(a.health)), indent=2))
             return
@@ -145,6 +155,7 @@ def main(argv=None):
         else:
             demo = a.cmd == "demo"
             folder = HOME / "examples" / a.case if demo else a.input
+            secure.check_path(folder)
             if not folder.is_dir():
                 raise ValueError("Log directory missing")
             hp = folder / "health.json" if demo else a.health
@@ -152,26 +163,23 @@ def main(argv=None):
             data = analyze(
                 folder, h, start=getattr(a, "start", None), end=getattr(a, "end", None)
             )
+            if getattr(a,"matched_only",False):
+                data["events"] = [e for e in data["events"] if e["rules"]]
+                data["stats"]["matched_only"] = True
             data["synthetic"] = (
                 demo
                 or h.get("synthetic") is True
                 or (HOME / "examples") in folder.resolve().parents
             )
         html = dlp.render_dlp(data, a.demo) if a.cmd == "dlp" else render(data)
-        a.out.mkdir(parents=True, exist_ok=True)
         files = {"report.html": html}
         if a.cmd != "report":
             files["findings.json"] = json.dumps(data, indent=2)
-        if any((a.out / name).exists() for name in files):
-            raise ValueError("Output exists. Choose another folder with --out")
-        for name, content in files.items():
-            with (a.out / name).open("x", encoding="utf8") as f:
-                f.write(content)
-        print(
-            data["summary"] if a.cmd == "dlp" else str(len(data["findings"])) + " findings",
-            "|",
-            (a.out / "report.html").resolve(),
-        )
+        if a.encrypt:
+            files = {secure.BUNDLE_NAME: secure.pack(files, secure.prompt(confirm=True))}
+        secure.secure_write(a.out, files)
+        print("Encrypted report" if a.encrypt else "Private plaintext report", "|",
+              (a.out / next(iter(files))).absolute())
     except (
         OSError,
         ValueError,

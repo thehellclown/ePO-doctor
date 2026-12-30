@@ -19,6 +19,16 @@ param(
     [ValidateRange(250,15000)][int]$TimeoutMs = 3000
 )
 # Dot-source to load the function for offline fixture tests without collecting anything.
+function Assert-LocalFolder([string]$path) {
+    $folder = [IO.DirectoryInfo]::new($path)
+    while ($folder) {
+        if (!$folder.Exists -or ($folder.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw 'Use an existing local folder without junctions or symbolic links.'
+        }
+        $folder = $folder.Parent
+    }
+}
+
 function Get-EpoSnapshot {
     param(
         [string]$SystemDrive = $env:SystemDrive,
@@ -114,6 +124,7 @@ function Get-EpoSnapshot {
     if ($InstallDir) {
         try {
             $folder = Join-Path $InstallDir 'DB\Events'
+            Assert-LocalFolder $folder
             $count = 0
             foreach ($file in [IO.Directory]::EnumerateFiles($folder)) {
                 $count++
@@ -186,6 +197,8 @@ if ($target -notmatch '^[A-Za-z]:\\' -or [IO.Path]::GetExtension($target) -ne '.
 if ($InstallDir -and ([IO.DriveInfo]::new($InstallDir.Substring(0,3))).DriveType -ne 'Fixed') {
     throw 'Select a local fixed drive for the installation.'
 }
+Assert-LocalFolder ([IO.Path]::GetDirectoryName($target))
+if ($InstallDir) { Assert-LocalFolder $InstallDir }
 $settings = @{
     SqlHost = $SqlHost
     SqlPort = $SqlPort
